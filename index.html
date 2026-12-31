@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Chess Hub</title>
-<meta name="claude:search" content="Minijuego de memoria visual con piezas de ajedrez, de estilo Montessori. Se eligen con botones el tiempo para mirar y la cantidad de piezas; después las piezas desaparecen y el jugador las vuelve a colocar en el tablero. Diseño en blanco, negro y grises, con modo claro y modo oscuro que se cambian con un botón. Tiene otra pestaña con problemas de táctica y un elo que sube o baja. Chess memory trainer, chess puzzles, tactics trainer.">
+<meta name="claude:search" content="Chess Hub: minijuego de memoria visual con piezas de ajedrez, de estilo Montessori. Se eligen con botones el tiempo para mirar y la cantidad de piezas; después las piezas desaparecen y el jugador las vuelve a colocar en el tablero. Diseño en blanco, negro y grises, con modo claro y modo oscuro que se cambian con un botón. Otra pestaña trae problemas de táctica con un elo que sube o baja. Hay sonido y flechas para dibujar en el tablero. Chess memory trainer, chess puzzles, tactics trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Fredoka,"
 .top,main{max-width:1120px;margin:auto;padding:16px}main{padding-top:0;display:grid;gap:14px 32px;grid-template-columns:minmax(0,1fr)}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 header h1{flex:1 1 0}@media(min-width:680px) and (max-width:900px){header h1{font-size:30px}}
-[role=tablist]{display:flex;gap:8px;order:3;flex:1 0 100%}[role=tab]{flex:1;min-height:44px}[role=tab][aria-selected=true]{background:var(--go);color:var(--goink);border-color:transparent}#mode{flex:none;font-size:16px;min-height:44px}
+[role=tablist]{display:flex;gap:8px;order:3;flex:1 0 100%}[role=tab]{flex:1;min-height:44px}[role=tab][aria-selected=true]{background:var(--go);color:var(--goink);border-color:transparent}.opts{display:flex;gap:8px}.opts button{font-size:15px;min-height:44px;padding:6px 11px}
 h1{font-size:32px;line-height:1.05;font-weight:600;margin:0}
 h2{font-size:18px;font-weight:500;margin:0 0 6px}
 p{margin:0}
@@ -65,6 +65,10 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:2px;z-index:2}
 #hist{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}#hist li{font-size:14px;font-weight:500;line-height:1;padding:7px 8px;border-radius:8px;color:#fff;background:var(--blue)}#hist .lost{background:var(--red)}
 #elo-form{margin-top:14px}#elo-form label{display:block;margin-bottom:6px}#elo-note{font-size:14px;margin-top:6px}#elo-note.err{color:light-dark(#c8242b,#ff9a9e);font-weight:500}
 #elo-in{font:500 18px/1.2 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;width:110px;padding:8px 12px}#elo-in:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.ink{position:absolute;z-index:4;pointer-events:none;top:clamp(16px,3.6%,24px);left:clamp(16px,3.6%,24px);width:calc(100% - 2*clamp(16px,3.6%,24px));aspect-ratio:1}
+.pen{display:none;gap:8px}.pen button[aria-pressed=true]{background:var(--go);color:var(--goink)}.tip{font-size:14px}
+.drawing .board{touch-action:none}.drawing .board button{touch-action:none;cursor:crosshair}
+@media(any-pointer:coarse){.pen{display:flex}}@media(any-pointer:coarse) and (not (any-pointer:fine)){.tip{display:none}}
 #promo{display:flex;gap:8px}#promo button{position:relative;flex:1;height:64px;background:var(--sq1)}#promo svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
 footer{font-size:14px;grid-column:1/-1}
 a{color:inherit}
@@ -98,15 +102,17 @@ a{color:inherit}
 <symbol id="bP" viewBox="0 0 45 45"><g ><path stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z"/></g></symbol>
 
 </defs></svg>
-<div class="top"><header><h1>Memoria de ajedrez</h1>
+<div class="top"><header><h1>Chess Hub</h1>
 <div role="tablist" aria-label="Juegos"><button role="tab" id="tab-mem" aria-controls="mem" aria-selected="true">Memoria</button><button role="tab" id="tab-prob" aria-controls="prob" aria-selected="false">Problemas</button></div>
-<button id="mode">Modo oscuro</button></header></div>
+<div class="opts"><button id="sound" aria-pressed="true">Sonido: sí</button><button id="mode">Modo oscuro</button></div></header></div>
 <main id="mem" role="tabpanel" aria-labelledby="tab-mem">
 <section class="left" aria-label="Tablero">
 <p class="msg" id="msg" aria-live="polite">Mirá las piezas y, cuando desaparezcan, volvé a ponerlas.</p>
 <div class="bar" id="bar" hidden><div id="fill"></div></div>
 <div class="frame"><div class="board" id="board"></div>
-<div class="co files" id="files" aria-hidden="true"></div><div class="co ranks" id="ranks" aria-hidden="true"></div></div>
+<div class="co files" id="files" aria-hidden="true"></div><div class="co ranks" id="ranks" aria-hidden="true"></div><svg class="ink" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
+<div class="pen"><button data-pen="on" aria-pressed="false">Dibujar flechas</button><button data-pen="clear">Borrar flechas</button></div>
+<p class="tip">Flechas: arrastrá con el botón derecho. Círculos: clic derecho.</p>
 </section>
 <section class="side" aria-label="Controles">
 <div id="setup"><h2>Tiempo para mirar</h2><div class="set" id="times"></div>
@@ -119,7 +125,9 @@ a{color:inherit}
 <main id="prob" role="tabpanel" aria-labelledby="tab-prob" hidden>
 <section class="left" aria-label="Tablero de problemas">
 <p class="msg" id="pmsg" aria-live="polite">Cargando los problemas…</p>
-<div class="frame"><div class="board" id="pboard"></div><div class="co files" id="pfiles" aria-hidden="true"></div><div class="co ranks" id="pranks" aria-hidden="true"></div></div>
+<div class="frame"><div class="board" id="pboard"></div><div class="co files" id="pfiles" aria-hidden="true"></div><div class="co ranks" id="pranks" aria-hidden="true"></div><svg class="ink" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
+<div class="pen"><button data-pen="on" aria-pressed="false">Dibujar flechas</button><button data-pen="clear">Borrar flechas</button></div>
+<p class="tip">Flechas: arrastrá con el botón derecho. Círculos: clic derecho.</p>
 </section>
 <section class="side" aria-label="Tu elo y controles">
 <div><h2>Tu elo</h2><div id="score"><span id="elo">1000</span><span id="delta"></span></div></div>
@@ -6046,6 +6054,64 @@ const dark=()=>{const m=root.dataset.modo||root.dataset.theme;return m?m=='dark'
 const label=()=>$('mode').textContent=dark()?'Modo claro':'Modo oscuro';
 const themeObs=new MutationObserver(label);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
 sys.addEventListener('change',label);label();
+// ---------- Sonido: golpe de madera hecho con Web Audio, sin archivos ----------
+let sound=true,ac=null;
+try{sound=localStorage.getItem('memoria-ajedrez-sonido')!='no'}catch{}
+function knock(c,t,vol,low){
+  const n=c.createBuffer(1,Math.ceil(c.sampleRate*.03),c.sampleRate),d=n.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**6;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=n;f.type='bandpass';f.frequency.value=low*9;f.Q.value=.8;g.gain.value=vol*.9;
+  s.connect(f).connect(g).connect(c.destination);s.start(t);
+  const o=c.createOscillator(),h=c.createGain();
+  o.frequency.setValueAtTime(low*1.6,t);o.frequency.exponentialRampToValueAtTime(low,t+.04);
+  h.gain.setValueAtTime(vol*.6,t);h.gain.exponentialRampToValueAtTime(.001,t+.09);
+  o.connect(h).connect(c.destination);o.start(t);o.stop(t+.1);
+}
+// put: apoyar | cap: capturar | take: levantar o devolver
+function snd(k){
+  if(!sound||!ac)return;
+  const t=ac.currentTime+.005;
+  if(k=='cap'){knock(ac,t,.55,240);knock(ac,t+.055,.9,150)}else if(k=='take')knock(ac,t,.35,300);else knock(ac,t,.75,190);
+}
+// El navegador solo deja sonar después de un toque
+const wake=()=>{if(!sound)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume().catch(()=>{})}catch{}};
+for(const e of ['pointerdown','pointerup','keydown'])document.addEventListener(e,wake,true);
+const soundLabel=()=>{$('sound').textContent=sound?'Sonido: sí':'Sonido: no';$('sound').setAttribute('aria-pressed',sound)};soundLabel();
+$('sound').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('memoria-ajedrez-sonido',sound?'si':'no')}catch{}soundLabel();wake();snd('put')});
+
+// ---------- Flechas y círculos, como en Lichess ----------
+const INK={g:'#15781b',r:'#a32020',b:'#0b3fa0',y:'#d98200'},wipe={};
+function pen(id){
+  const box=$(id),frame=box.parentNode,ink=frame.querySelector('.ink'),bar=frame.nextElementSibling,cells=[...box.children];
+  let L=[],d=null,on=false; // L: dibujos {a,b,c}; a==b es un círculo
+  const at=i=>[i%8+.5,(i>>3)+.5];
+  const one=({a,b,c},soft)=>{const [x,y]=at(a),o=soft?.45:.7;
+    if(a==b)return `<circle cx="${x}" cy="${y}" r=".45" fill="none" stroke="${INK[c]}" stroke-width=".08" opacity="${o}"/>`;
+    const [u,v]=at(b),l=Math.hypot(u-x,v-y),p=(u-x)/l,q=(v-y)/l,X=u-p*.42,Y=v-q*.42;
+    return `<g opacity="${o}"><path d="M${x} ${y}L${X} ${Y}" stroke="${INK[c]}" stroke-width=".17" stroke-linecap="round"/><path d="M${u-p*.05} ${v-q*.05}L${X-q*.26} ${Y+p*.26}L${X+q*.26} ${Y-p*.26}Z" fill="${INK[c]}"/></g>`};
+  const paint=()=>ink.innerHTML=L.map(s=>one(s)).join('')+(d?one(d,true):'');
+  const over=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.board button');return b?cells.indexOf(b):-1};
+  wipe[id]=()=>{if(L.length||d){L=[];d=null;paint()}};
+  frame.addEventListener('contextmenu',e=>e.preventDefault());
+  frame.addEventListener('pointerdown',e=>{
+    const right=e.button==2;
+    if(!right&&!(on&&e.button==0)){if(e.button==0)wipe[id]();return}
+    e.stopPropagation();const a=over(e);if(a<0||d)return;
+    if(e.target.hasPointerCapture?.(e.pointerId))e.target.releasePointerCapture(e.pointerId);
+    d={a,b:a,id:e.pointerId,c:e.altKey?(e.shiftKey||e.ctrlKey?'y':'b'):e.shiftKey||e.ctrlKey?'r':'g'};paint();
+  },true);
+  frame.addEventListener('click',e=>{if(on){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('pointermove',e=>{if(d?.id!==e.pointerId)return;const b=over(e);if(b>=0&&b!=d.b){d.b=b;paint()}});
+  document.addEventListener('pointerup',e=>{if(d?.id!==e.pointerId)return;
+    const {a,b,c}=d,out=over(e)<0,k=L.findIndex(s=>s.a==a&&s.b==b);d=null;
+    if(!out){const same=k>=0&&L[k].c==c;if(k>=0)L.splice(k,1);if(!same)L.push({a,b,c})}
+    paint()});
+  document.addEventListener('pointercancel',e=>{if(d?.id===e.pointerId){d=null;paint()}});
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pen=='clear')return wipe[id]();
+    on=!on;b.setAttribute('aria-pressed',on);b.textContent=on?'Volver a mover':'Dibujar flechas';frame.classList.toggle('drawing',on)});
+}
 // phase: setup | look | place | result | answer
 let S={phase:'setup',time:10,count:4,goal:START,put:Array(64).fill(''),name:'',last:-1,peeks:0};
 try{const m=JSON.parse(localStorage.getItem('memoria-ajedrez'));if(TIMES.includes(m?.time))S.time=m.time;if(COUNTS.includes(m?.count))S.count=m.count}catch{}
@@ -6056,6 +6122,7 @@ $('ranks').innerHTML=[...'87654321'].map(c=>`<span>${c}</span>`).join('');
 $('times').innerHTML=TIMES.map((t,i)=>`<button id="t${t}" data-t="${t}">${t?t+' s':'Sin límite'}<span class="rod">${'<b></b>'.repeat(i+1)}</span></button>`).join('');
 $('counts').innerHTML=COUNTS.map(c=>`<button id="c${c}" data-c="${c}">${c==99?'Todas':c}</button>`).join('');
 $('board').innerHTML=Array.from({length:64},(_,i)=>`<button data-s="${i}"></button>`).join('');
+pen('board');
 $('tray').innerHTML=KINDS.map(p=>`<button data-p="${p}">${svg(p)}<span></span></button>`).join('');
 
 const total=()=>S.goal.filter(Boolean).length;
@@ -6076,7 +6143,7 @@ function pick(){
   Object.assign(S,{goal,name:POS[k][1],last:k,put:Array(64).fill(''),peeks:0});
 }
 function look(){
-  clearInterval(timer);sel=null;S.phase='look';$('board').classList.remove('out');draw();
+  clearInterval(timer);wipe.board();sel=null;S.phase='look';$('board').classList.remove('out');draw();
   if(!S.time)return;
   ends=Date.now()+S.time*1000;
   const tick=()=>{const l=ends-Date.now();$('fill').style.transform=`scaleX(${Math.max(0,l/S.time/1000)})`;
@@ -6085,7 +6152,7 @@ function look(){
   timer=setInterval(tick,60);tick();
 }
 function hide(){
-  clearInterval(timer);S.phase='hiding';$('board').classList.add('out');
+  clearInterval(timer);wipe.board();S.phase='hiding';$('board').classList.add('out');
   setTimeout(()=>{if(S.phase!='hiding')return;S.phase='place';$('board').classList.remove('out');draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:460);
 }
 const ACT={
@@ -6098,7 +6165,7 @@ const ACT={
   answer(){S.phase='answer';draw()},
   // el modo se cambia desde cualquier pestaña
   mode(){const m=dark()?'light':'dark';root.dataset.modo=m;try{localStorage.setItem('memoria-ajedrez-modo',m)}catch{}label()},
-  clear(){S.put.fill('');sel=null;draw()},
+  clear(){snd('take');S.put.fill('');sel=null;draw()},
   up(){S.count=COUNTS[COUNTS.indexOf(S.count)+1];save();ACT.start()}
 };
 const save=()=>{try{localStorage.setItem('memoria-ajedrez',JSON.stringify({time:S.time,count:S.count}))}catch{}};
@@ -6136,6 +6203,7 @@ function draw(){
   if(had)$('acts').firstChild.focus({preventScroll:true});
 }
 function drop(from,to){ // to: casilla, o -1 para devolver a la bandeja
+  snd(to<0?'take':S.put[to]&&from.s!==to?'cap':'put');
   if(from.s!=null)S.put[from.s]='';
   if(to>=0)S.put[to]=from.p;
   sel=to>=0&&from.s==null&&left(from.p)>0?from:null;
@@ -6145,7 +6213,7 @@ document.addEventListener('click',e=>{
   if(skip){skip=false;return}
   const b=e.target.closest('#mem button');if(!b||b.disabled)return;
   const d=b.dataset;
-  if(d.a)return ACT[d.a]();
+  if(d.a){wipe.board();return ACT[d.a]()}
   if(d.t!=null){S.time=+d.t;save();return draw()}
   if(d.c){S.count=+d.c;save();return draw()}
   if(S.phase!='place')return;
@@ -6199,6 +6267,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const uci=m=>m.from+m.to+(m.promotion||'');
 const mvo=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
 $('pboard').innerHTML=Array.from({length:64},()=>'<button></button>').join('');
+pen('pboard');
 
 // Elo común: cambia más en los primeros 20 problemas
 function rate(ok){
@@ -6216,6 +6285,7 @@ function next(){
   E.seen=[...E.seen,z.id].slice(-3000);E.cur={id:z.id};delta=null;keep();load(z);
 }
 function load(z,c={}){
+  wipe.pboard();
   const g=new Chess(z.fen+' 0 1');
   Q={z,g,k:0,me:g.turn()=='w'?'b':'w',st:'wait',sel:null,last:null,bad:null,hint:null,rated:!!c.rated,hinted:!!c.hinted,failed:!!c.rated};
   pdraw();reply(700);
@@ -6229,7 +6299,7 @@ function reply(ms){ // juega la próxima jugada de la solución
     else{Q.st='play';pdraw(Q.last)}
   },ms);
 }
-const play=m=>{Q.last=m;Q.sel=Q.bad=Q.hint=null};
+const play=m=>{snd(m.captured?'cap':'put');wipe.pboard();Q.last=m;Q.sel=Q.bad=Q.hint=null};
 function tryMove(from,to,promotion){
   const L=Q.g.moves({verbose:true}).filter(m=>m.from==from&&m.to==to);
   if(!L.length){Q.sel=null;return pdraw()}
@@ -6239,7 +6309,7 @@ function tryMove(from,to,promotion){
     play(m);Q.k++;
     if(mate||Q.k>=Q.z.mv.length){Q.st='done';rate(true);return pdraw(m)}
     Q.st='wait';pdraw(m);reply(600);
-  }else{Q.g.undo();Q.st='play';Q.sel=null;Q.hint=null;Q.bad=to;Q.failed=true;rate(false);pdraw()}
+  }else{snd('take');Q.g.undo();Q.st='play';Q.sel=null;Q.hint=null;Q.bad=to;Q.failed=true;rate(false);pdraw()}
 }
 const PACT={
   next,
